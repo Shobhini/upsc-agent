@@ -1,13 +1,17 @@
-from pydantic_settings import BaseSettings
+from functools import lru_cache
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    anthropic_api_key: str
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+    anthropic_api_key: SecretStr
     claude_model: str = "claude-sonnet-4-6"
     max_history_turns: int = 5
-
-    class Config:
-        env_file = ".env"
+    log_level: str = "INFO"
 
 
-settings = Settings()
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
