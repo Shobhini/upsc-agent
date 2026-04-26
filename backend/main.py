@@ -25,5 +25,5 @@ async def health():
 async def chat(request: ChatRequest):
     return StreamingResponse(
         stream_response(request),
-        media_type="text/plain",
+        media_type="text/event-stream",
     )

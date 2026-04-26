@@ -124,8 +124,12 @@ async def stream_response(request: ChatRequest) -> AsyncIterator[str]:
         yield "This agent is focused on UPSC CSE preparation. Ask me about syllabus topics, PYQs, current affairs, or answer writing strategies."
         return
 
-    # Run sub-agents in parallel
-    agent_responses = await run_agents_parallel(request.message, intents)
+    try:
+        # Run sub-agents in parallel
+        agent_responses = await run_agents_parallel(request.message, intents)
+    except Exception as e:
+        yield f"[Error] Failed to retrieve information: {e}"
+        return
 
     # Build conversation history for Claude
     history_messages = [
@@ -136,12 +140,15 @@ async def stream_response(request: ChatRequest) -> AsyncIterator[str]:
     synthesis_prompt = _build_synthesis_prompt(request.message, agent_responses)
     history_messages.append({"role": "user", "content": synthesis_prompt})
 
-    # Stream Claude's synthesis
-    async with client.messages.stream(
-        model=settings.claude_model,
-        max_tokens=2048,
-        system=_SYSTEM_PROMPT,
-        messages=history_messages,
-    ) as stream:
-        async for text in stream.text_stream:
-            yield text
+    try:
+        # Stream Claude's synthesis
+        async with client.messages.stream(
+            model=settings.claude_model,
+            max_tokens=2048,
+            system=_SYSTEM_PROMPT,
+            messages=history_messages,
+        ) as stream:
+            async for text in stream.text_stream:
+                yield text
+    except Exception as e:
+        yield f"[Error] Failed to generate response: {e}"
