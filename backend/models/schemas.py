@@ -1,6 +1,6 @@
 from enum import Enum
-from typing import Optional
-from pydantic import BaseModel
+from typing import Literal, Optional
+from pydantic import BaseModel, Field
 
 
 class MessageRole(str, Enum):
@@ -14,12 +14,12 @@ class HistoryMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(..., min_length=1)
     history: list[HistoryMessage] = []
 
 
 class AgentResponse(BaseModel):
-    agent: str  # "content" | "pyq" | "current_affairs" | "pattern"
+    agent: Literal["content", "pyq", "current_affairs", "pattern"]
     content: str
     source_tags: list[str] = []
 
