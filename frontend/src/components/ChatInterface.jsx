@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import ReactMarkdown from "react-markdown"
 
 const API_URL = "http://localhost:8000"
 
@@ -102,7 +103,13 @@ export default function ChatInterface() {
                     : "bg-card border border-border text-card-foreground shadow-sm"
                 }`}
               >
-                {msg.content || (loading && i === messages.length - 1 ? "▌" : "")}
+                {msg.role === "assistant" ? (
+                  <ReactMarkdown className="prose prose-sm max-w-none">
+                    {msg.content || (loading && i === messages.length - 1 ? "▌" : "")}
+                  </ReactMarkdown>
+                ) : (
+                  msg.content
+                )}
               </div>
             </div>
           ))}
